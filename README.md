@@ -1,39 +1,46 @@
 # GitLite
 
-## v0.9.0 development preview
+**A Rust model of content-addressed version-control primitives.**  
+**Version:** 1.0.0-rc.1 · **Status:** Release candidate, not a Git replacement.
 
-`diff-text OLD NEW PATH` and `export COMMIT NEW_DIRECTORY` add bounded line diffs and exclusive snapshot export. See [milestones and limits](docs/v0.9.md). AI-assisted educational implementation.
+GitLite is an educational object store, staging index and commit/ref model. It demonstrates content-addressed storage and snapshot workflows without implementing Git's wire format or object model.
 
-## v0.4.0 milestone
+## Capabilities
 
-`diff OLD NEW` compares complete commit file maps by blob identity and reports sorted added, removed and modified paths. It verifies referenced objects and rejects malformed entries. This is a file-level snapshot diff, not a line-based patch or merge engine. Existing single-writer and non-cryptographic identity limits apply.
-
-## v0.3.0 milestone
-
-`branch <name>` creates a ref at HEAD; `switch-ref <name>` changes HEAD only, with an empty staging index required. `log` prints up to 100 first-parent commit IDs. No worktree checkout, merging or multi-writer guarantee. Branch names are restricted to simple ASCII identifiers.
-
-A tiny educational content-addressed object store, staging index and commit/ref model written in Rust. It is not a reimplementation of Git's wire format or cryptographic object model.
+- Typed content-addressed objects and deduplication.
+- Persistent staging index, path validation and unstage support.
+- Commit snapshots, refs, branch creation and ref switching.
+- File-level commit diff by blob identity.
+- Bounded UTF-8 line diff using LCS.
+- Exclusive fresh-directory snapshot export with path/collision checks.
 
 ## Build and test
 
-    cargo clippy --all-targets -- -D warnings
-    cargo test --all-targets
+Requires stable Rust and Cargo.
 
-## CLI
+\`\`\`bash
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+cargo test --all-targets
+cargo run --release --example diff_bench
+\`\`\`
 
-    cargo run -- init .
-    cargo run -- add README.md
-    cargo run -- status
-    cargo run -- commit -m "initial snapshot"
-    cargo run -- rev-parse HEAD
+## CLI example
 
-## v0.2.0
+\`\`\`bash
+cargo run -- init .
+cargo run -- add README.md
+cargo run -- status
+cargo run -- commit -m "initial snapshot"
+cargo run -- rev-parse HEAD
+\`\`\`
 
-- Content-addressed typed objects with deterministic IDs and deduplication.
-- Object length checks and read-time integrity verification.
-- Persistent staging index with path validation and unstage support.
-- Repository stage-file, stage-blob, status and commit-staged APIs.
-- CLI add/status/commit commands.
-- Canonical-path checks prevent staging symlinks that resolve outside the worktree.
+## Architecture and limits
 
-Object IDs use 64-bit FNV-1a, which is not cryptographically secure and must never be used for trust, authentication or adversarial integrity. There is no Git-compatible object format, merge, packfile, reflog, garbage collection or network protocol. This is an educational model, not a Git replacement. Repository writes assume one writer at a time.
+Object IDs use 64-bit FNV-1a, which is not cryptographically secure and must not be used for trust or adversarial integrity. GitLite is not compatible with Git repositories or protocols. It has no merge engine, packfiles, reflog, garbage collection or network protocol. Repository writes assume one writer at a time. Text diff is a bounded line comparison, not a unified patch or merge algorithm. Export requires a fresh destination directory and a trusted local parent; it does not claim adversarial symlink-race protection.
+
+See [v0.9 implementation notes](docs/v0.9.md) and the [v1.0 release gate](docs/v1.0-release-checklist.md).
+
+## License
+
+MIT; see [LICENSE](LICENSE).
