@@ -1,5 +1,9 @@
 # GitLite
 
+## v0.9.0 development preview
+
+`diff-text OLD NEW PATH` and `export COMMIT NEW_DIRECTORY` add bounded line diffs and exclusive snapshot export. See [milestones and limits](docs/v0.9.md). AI-assisted educational implementation.
+
 ## v0.4.0 milestone
 
 `diff OLD NEW` compares complete commit file maps by blob identity and reports sorted added, removed and modified paths. It verifies referenced objects and rejects malformed entries. This is a file-level snapshot diff, not a line-based patch or merge engine. Existing single-writer and non-cryptographic identity limits apply.
