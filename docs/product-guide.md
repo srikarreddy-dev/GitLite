@@ -20,7 +20,7 @@ Open a trusted local GitLite repository with `Repository::open(path)` and call `
 | Edition | Scope | Release requirement |
 |---|---|---|
 | Community | Existing documented core | Available; version and limitations in README |
-| Pro | First-parent reachability inspection; Bounded all-ref inspection, storage reports and corruption diagnostics | Preview implemented; remaining features require documented API, positive and negative tests, clean-install verification and versioned outputs |
+| Pro | First-parent reachability inspection and JSON CLI; bounded all-ref inspection and storage diagnostics | Preview implemented; remaining features require documented API, positive and negative tests, clean-install verification and versioned outputs |
 | Team | Shared repository review and branch policy configuration | Planned; demonstrate scope isolation, authorized collaboration, configuration history and conflict handling |
 | Enterprise | Authenticated repository service, cryptographic integrity design, durable audit and independent security review | Planned; threat model, least privilege, recovery/retention tests, independent review and support terms |
 | Commercial/OEM | Support, integration and separately negotiated add-ons | Not offered; ownership, dependency and written agreement review required |
@@ -40,3 +40,7 @@ Existing MIT grants remain unchanged. Publicly released preview code is not prop
 - [ ] Complete Team and Enterprise isolation, governance and audit controls.
 - [ ] Publish versioned artifacts, user/administrator guides and upgrade/rollback notes.
 - [ ] Independently review release and document support/security contact arrangements.
+
+## Repository inspection CLI preview
+
+Build with `cargo build`, then run the resulting gitlite binary from a trusted GitLite repository: `gitlite inspect 100`. The optional limit is 1–1000, default 100. JSON includes schema_version, commits, unique_blobs and history_limit_reached; errors exit nonzero. The command never edits refs or removes objects. A truncated traversal is not an all-object integrity report.
