@@ -1,5 +1,9 @@
 # GitLite
 
+## v0.3.0 milestone
+
+`branch <name>` creates a ref at HEAD; `switch-ref <name>` changes HEAD only, with an empty staging index required. `log` prints up to 100 first-parent commit IDs. No worktree checkout, merging or multi-writer guarantee. Branch names are restricted to simple ASCII identifiers.
+
 A tiny educational content-addressed object store, staging index and commit/ref model written in Rust. It is not a reimplementation of Git's wire format or cryptographic object model.
 
 ## Build and test
