@@ -9,6 +9,8 @@ use std::path::{Component, Path, PathBuf};
 pub mod index;
 pub mod history;
 pub mod diff;
+pub mod textdiff;
+pub mod export;
 use index::Index;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

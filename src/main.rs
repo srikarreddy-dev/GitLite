@@ -59,6 +59,17 @@ fn run() -> Result<(), String> {
                 println!("{:?}\t{}",change.kind,change.path);
             }
         }
+        "diff-text" => {
+            let old=args.get(2).ok_or("old commit required")?;
+            let new=args.get(3).ok_or("new commit required")?;
+            let path=args.get(4).ok_or("path required")?;
+            for edit in Repository::open(".")?.diff_text(old,new,path)? { println!("{edit:?}"); }
+        }
+        "export" => {
+            let id=args.get(2).ok_or("commit required")?;
+            let path=args.get(3).ok_or("new output directory required")?;
+            println!("exported {} files",Repository::open(".")?.export_commit(id,path)?);
+        }
         "hash-object" => {
             let path = args.get(2).ok_or("hash-object requires a file path")?;
             let data = fs::read(path).map_err(|e| e.to_string())?;
