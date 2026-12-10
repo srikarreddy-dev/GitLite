@@ -1,11 +1,10 @@
-use gitlite::{ObjectStore, Repository};
+use gitlite::Repository;
 use std::env;
 use std::fs;
 use std::io::{self, Write};
-use std::path::Path;
 
 fn usage() {
-    eprintln!("usage: gitlite init [directory] | hash-object <file> | cat-object <id> | rev-parse HEAD");
+    eprintln!("usage: gitlite init [directory] | add <file> | status | commit -m <message> | hash-object <file> | cat-object <id> | rev-parse HEAD");
 }
 
 fn run() -> Result<(), String> {
@@ -16,6 +15,31 @@ fn run() -> Result<(), String> {
             let path = args.get(2).map(String::as_str).unwrap_or(".");
             Repository::init(path)?;
             println!("Initialized empty GitLite repository in {}/.gitlite", path);
+        }
+        "add" => {
+            let path = args.get(2).ok_or("add requires a file path")?;
+            let repo = Repository::open(".")?;
+            let id = repo.stage_file(path)?;
+            println!("staged {} ({})", path, id);
+        }
+        "status" => {
+            let repo = Repository::open(".")?;
+            let entries = repo.staged_files()?;
+            if entries.is_empty() {
+                println!("No staged files.");
+            } else {
+                for path in entries.keys() {
+                    println!("A  {}", path);
+                }
+            }
+        }
+        "commit" => {
+            if args.get(2).map(String::as_str) != Some("-m") {
+                return Err("commit requires -m <message>".into());
+            }
+            let message = args.get(3).ok_or("commit message is missing")?;
+            let repo = Repository::open(".")?;
+            println!("{}", repo.commit_staged(message)?);
         }
         "hash-object" => {
             let path = args.get(2).ok_or("hash-object requires a file path")?;
@@ -38,7 +62,6 @@ fn run() -> Result<(), String> {
             return Err("invalid command".into());
         }
     }
-    let _ = ObjectStore::new(Path::new(".gitlite/objects"));
     Ok(())
 }
 

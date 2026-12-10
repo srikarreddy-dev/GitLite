@@ -1,8 +1,8 @@
 [package]
 name = "gitlite"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "An educational content-addressed object store and tiny commit/ref model."
+description = "An educational content-addressed object store, staging index and commit/ref model."
 license = "MIT"
 
 [lib]
