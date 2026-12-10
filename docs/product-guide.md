@@ -44,3 +44,7 @@ Existing MIT grants remain unchanged. Publicly released preview code is not prop
 ## Repository inspection CLI preview
 
 Build with `cargo build`, then run the resulting gitlite binary from a trusted GitLite repository: `gitlite inspect 100`. The optional limit is 1–1000, default 100. JSON includes schema_version, commits, unique_blobs and history_limit_reached; errors exit nonzero. The command never edits refs or removes objects. A truncated traversal is not an all-object integrity report.
+
+## Versioned review profile (local collaboration preview)
+
+Use `Repository::review_history(&InspectionPolicy { schema_version: 1, revision: 2, max_commits: 100, max_unique_blobs: 10000, require_complete: true })` (type in `gitlite::inspection`). An empty findings list means the first-parent report meets the configured limits. Completeness refers only to HEAD's first-parent traversal, not other refs or all objects. The operation is read-only; no garbage collection or authorization. Store the reviewed typed policy alongside its report.
