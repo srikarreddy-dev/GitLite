@@ -68,6 +68,42 @@ impl Repository {
     }
 }
 
+impl Repository {
+    /// Export a bounded, read-only metadata receipt for external cryptographic hashing.
+    /// Requires a trusted repository with no concurrent writer.
+    pub fn inspection_evidence(&self, policy: &InspectionPolicy) -> Result<Vec<u8>, String> {
+        let review = self.review_history(policy)?;
+        let history = self.history(policy.max_commits)?;
+        if history.len() != review.report.commits {
+            return Err("history changed during inspection".into());
+        }
+        let mut out = b"gitlite-inspection-v1\0".to_vec();
+        fn push(out: &mut Vec<u8>, bytes: &[u8]) -> Result<(), String> {
+            const MAX: usize = 1024 * 1024;
+            if out.len() > MAX - 4 || bytes.len() > MAX - 4 - out.len() {
+                return Err("evidence size limit".into());
+            }
+            out.extend_from_slice(&(bytes.len() as u32).to_be_bytes());
+            out.extend_from_slice(bytes);
+            Ok(())
+        }
+        push(&mut out, &policy.revision.to_be_bytes())?;
+        push(&mut out, &(policy.max_commits as u64).to_be_bytes())?;
+        push(&mut out, &(policy.max_unique_blobs as u64).to_be_bytes())?;
+        push(&mut out, &[u8::from(policy.require_complete)])?;
+        push(&mut out, &(history.len() as u64).to_be_bytes())?;
+        for id in &history {
+            push(&mut out, id.as_bytes())?;
+        }
+        push(&mut out, &(review.report.unique_blobs as u64).to_be_bytes())?;
+        push(&mut out, &[u8::from(review.report.history_limit_reached)])?;
+        for finding in review.findings {
+            push(&mut out, finding.as_bytes())?;
+        }
+        Ok(out)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -95,6 +131,10 @@ mod tests {
         policy.max_commits = 2;
         policy.max_unique_blobs = 1;
         assert!(repo.review_history(&policy).unwrap().findings.is_empty());
+        let first = repo.inspection_evidence(&policy).unwrap();
+        assert_eq!(first, repo.inspection_evidence(&policy).unwrap());
+        policy.revision = 3;
+        assert_ne!(first, repo.inspection_evidence(&policy).unwrap());
         policy.revision = 0;
         assert!(repo.review_history(&policy).is_err());
         fs::remove_dir_all(root).unwrap();

@@ -48,3 +48,7 @@ Build with `cargo build`, then run the resulting gitlite binary from a trusted G
 ## Versioned review profile (local collaboration preview)
 
 Use `Repository::review_history(&InspectionPolicy { schema_version: 1, revision: 2, max_commits: 100, max_unique_blobs: 10000, require_complete: true })` (type in `gitlite::inspection`). An empty findings list means the first-parent report meets the configured limits. Completeness refers only to HEAD's first-parent traversal, not other refs or all objects. The operation is read-only; no garbage collection or authorization. Store the reviewed typed policy alongside its report.
+
+## Audit evidence preview
+
+Call `repo.inspection_evidence(&policy)` to export a bounded binary metadata record of the reviewed first-parent commit IDs, limits, counts and findings. Write bytes to a trusted local file and hash using `sha256sum evidence.bin` or an approved SHA-256 utility; retain the digest separately. Requires no concurrent writer. GitLite object IDs are noncryptographic, so this is not full cryptographic object verification or all-ref completeness. No new Rust dependency or embedded verifier.
