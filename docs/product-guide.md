@@ -1,0 +1,46 @@
+# GitLite — product guide and edition specification
+
+**Public engineering preview; no paid edition is available.** Product focus: Offline repository history and integrity review. Existing core and merged preview are implemented; remaining tiers are proposed requirements.
+
+## Setup and first workflow
+
+Stable Rust and Cargo. Run `cargo clippy --all-targets -- -D warnings` and `cargo test --all-targets`.
+
+Open a trusted local GitLite repository with `Repository::open(path)` and call `repo.inspect_history(100)`. The report counts inspected first-parent commits and distinct blob IDs and indicates whether the history limit was reached. It validates traversed snapshots but does not enumerate other refs or garbage-collect objects. Limits are 1–1000 commits and 100000 unique blobs.
+
+## Verification and troubleshooting
+
+- Run README verification commands on the checked-out revision, where permitted.
+- [Post-merge CI evidence](https://github.com/srikarreddy-dev/GitLite/actions/runs/48640433930) is historical, not a warranty.
+- Use synthetic inputs. Report revision, environment, configuration and sanitized errors; never submit secrets.
+- Do not infer safety or correctness from a missing finding or failed report.
+
+## Edition specification
+
+| Edition | Scope | Release requirement |
+|---|---|---|
+| Community | Existing documented core | Available; version and limitations in README |
+| Pro | First-parent reachability inspection and JSON CLI; bounded all-ref inspection and storage diagnostics | Preview implemented; remaining features require documented API, positive and negative tests, clean-install verification and versioned outputs |
+| Team | Shared repository review and branch policy configuration | Planned; demonstrate scope isolation, authorized collaboration, configuration history and conflict handling |
+| Enterprise | Authenticated repository service, cryptographic integrity design, durable audit and independent security review | Planned; threat model, least privilege, recovery/retention tests, independent review and support terms |
+| Commercial/OEM | Support, integration and separately negotiated add-ons | Not offered; ownership, dependency and written agreement review required |
+
+## Security and operational boundaries
+
+Educational FNV-1a identity, not a cryptographic hash or Git-compatible repository. Only trusted local repositories; single writer. No service-level agreement, hosted service or compliance certification is promised.
+
+## Licensing and distribution
+
+Existing MIT grants remain unchanged. Publicly released preview code is not proprietary or paywalled. Future paid offerings may provide support, managed services or separately developed add-ons after rights and dependency review. This guide sets no commercial terms, pricing, or entitlement service and grants no additional rights.
+
+## Release checklist
+
+- [ ] Confirm ownership and approved license/notices.
+- [ ] Complete remaining Pro functionality with end-to-end tests.
+- [ ] Complete Team and Enterprise isolation, governance and audit controls.
+- [ ] Publish versioned artifacts, user/administrator guides and upgrade/rollback notes.
+- [ ] Independently review release and document support/security contact arrangements.
+
+## Repository inspection CLI preview
+
+Build with `cargo build`, then run the resulting gitlite binary from a trusted GitLite repository: `gitlite inspect 100`. The optional limit is 1–1000, default 100. JSON includes schema_version, commits, unique_blobs and history_limit_reached; errors exit nonzero. The command never edits refs or removes objects. A truncated traversal is not an all-object integrity report.

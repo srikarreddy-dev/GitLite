@@ -4,7 +4,7 @@ use std::fs;
 use std::io::{self, Write};
 
 fn usage() {
-    eprintln!("usage: gitlite init [directory] | add <file> | status | commit -m <message> | hash-object <file> | cat-object <id> | rev-parse HEAD | branch <name> | switch-ref <name> | log");
+    eprintln!("usage: gitlite init [directory] | add <file> | status | commit -m <message> | hash-object <file> | cat-object <id> | rev-parse HEAD | branch <name> | switch-ref <name> | log | inspect [limit]");
 }
 
 fn run() -> Result<(), String> {
@@ -51,6 +51,18 @@ fn run() -> Result<(), String> {
         }
         "log" => {
             for id in Repository::open(".")?.history(100)? { println!("{id}"); }
+        }
+        "inspect" => {
+            if args.len() > 3 {
+                return Err("inspect accepts an optional history limit".into());
+            }
+            let limit = args.get(2).map(|value| value.parse::<usize>())
+                .transpose().map_err(|_| "invalid inspection limit")?.unwrap_or(100);
+            let report = Repository::open(".")?.inspect_history(limit)?;
+            println!(
+                "{{\"schema_version\":1,\"commits\":{},\"unique_blobs\":{},\"history_limit_reached\":{}}}",
+                report.commits, report.unique_blobs, report.history_limit_reached
+            );
         }
         "diff" => {
             let old = args.get(2).ok_or("diff requires old commit")?;
