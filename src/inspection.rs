@@ -33,6 +33,41 @@ impl Repository {
     }
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub struct InspectionPolicy {
+    pub schema_version: u32,
+    pub revision: u32,
+    pub max_commits: usize,
+    pub max_unique_blobs: usize,
+    pub require_complete: bool,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct InspectionReview {
+    pub revision: u32,
+    pub report: Inspection,
+    pub findings: Vec<&'static str>,
+}
+
+impl Repository {
+    pub fn review_history(&self, policy: &InspectionPolicy) -> Result<InspectionReview, String> {
+        if policy.schema_version != 1 || policy.revision == 0
+            || policy.max_unique_blobs > 100000
+        {
+            return Err("invalid inspection policy".into());
+        }
+        let report = self.inspect_history(policy.max_commits)?;
+        let mut findings = Vec::new();
+        if policy.require_complete && report.history_limit_reached {
+            findings.push("incomplete_history");
+        }
+        if report.unique_blobs > policy.max_unique_blobs {
+            findings.push("blob_limit");
+        }
+        Ok(InspectionReview { revision: policy.revision, report, findings })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -53,6 +88,15 @@ mod tests {
         });
         assert!(repo.inspect_history(1).unwrap().history_limit_reached);
         assert!(repo.inspect_history(0).is_err());
+        let mut policy = InspectionPolicy { schema_version: 1, revision: 2,
+            max_commits: 1, max_unique_blobs: 0, require_complete: true };
+        let review = repo.review_history(&policy).unwrap();
+        assert_eq!(review.findings, vec!["incomplete_history", "blob_limit"]);
+        policy.max_commits = 2;
+        policy.max_unique_blobs = 1;
+        assert!(repo.review_history(&policy).unwrap().findings.is_empty());
+        policy.revision = 0;
+        assert!(repo.review_history(&policy).is_err());
         fs::remove_dir_all(root).unwrap();
     }
 }
