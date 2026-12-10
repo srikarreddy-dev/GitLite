@@ -6,6 +6,7 @@ use std::fs;
 use std::io::Write;
 use std::path::{Component, Path, PathBuf};
 
+pub mod inspection;
 pub mod index;
 pub mod history;
 pub mod diff;
