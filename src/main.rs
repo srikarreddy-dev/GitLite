@@ -52,6 +52,13 @@ fn run() -> Result<(), String> {
         "log" => {
             for id in Repository::open(".")?.history(100)? { println!("{id}"); }
         }
+        "diff" => {
+            let old = args.get(2).ok_or("diff requires old commit")?;
+            let new = args.get(3).ok_or("diff requires new commit")?;
+            for change in Repository::open(".")?.diff_commits(old,new)? {
+                println!("{:?}\t{}",change.kind,change.path);
+            }
+        }
         "hash-object" => {
             let path = args.get(2).ok_or("hash-object requires a file path")?;
             let data = fs::read(path).map_err(|e| e.to_string())?;

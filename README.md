@@ -1,5 +1,9 @@
 # GitLite
 
+## v0.4.0 milestone
+
+`diff OLD NEW` compares complete commit file maps by blob identity and reports sorted added, removed and modified paths. It verifies referenced objects and rejects malformed entries. This is a file-level snapshot diff, not a line-based patch or merge engine. Existing single-writer and non-cryptographic identity limits apply.
+
 ## v0.3.0 milestone
 
 `branch <name>` creates a ref at HEAD; `switch-ref <name>` changes HEAD only, with an empty staging index required. `log` prints up to 100 first-parent commit IDs. No worktree checkout, merging or multi-writer guarantee. Branch names are restricted to simple ASCII identifiers.
