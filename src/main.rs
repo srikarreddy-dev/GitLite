@@ -4,7 +4,7 @@ use std::fs;
 use std::io::{self, Write};
 
 fn usage() {
-    eprintln!("usage: gitlite init [directory] | add <file> | status | commit -m <message> | hash-object <file> | cat-object <id> | rev-parse HEAD");
+    eprintln!("usage: gitlite init [directory] | add <file> | status | commit -m <message> | hash-object <file> | cat-object <id> | rev-parse HEAD | branch <name> | switch-ref <name> | log");
 }
 
 fn run() -> Result<(), String> {
@@ -40,6 +40,17 @@ fn run() -> Result<(), String> {
             let message = args.get(3).ok_or("commit message is missing")?;
             let repo = Repository::open(".")?;
             println!("{}", repo.commit_staged(message)?);
+        }
+        "branch" => {
+            let name = args.get(2).ok_or("branch requires a name")?;
+            Repository::open(".")?.create_branch(name)?;
+        }
+        "switch-ref" => {
+            let name = args.get(2).ok_or("switch-ref requires a name")?;
+            Repository::open(".")?.switch_ref(name)?;
+        }
+        "log" => {
+            for id in Repository::open(".")?.history(100)? { println!("{id}"); }
         }
         "hash-object" => {
             let path = args.get(2).ok_or("hash-object requires a file path")?;
