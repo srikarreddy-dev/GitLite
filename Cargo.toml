@@ -1,0 +1,14 @@
+[package]
+name = "gitlite"
+version = "0.1.0"
+edition = "2021"
+description = "An educational content-addressed object store and tiny commit/ref model."
+license = "MIT"
+
+[lib]
+name = "gitlite"
+path = "src/lib.rs"
+
+[[bin]]
+name = "gitlite"
+path = "src/main.rs"
