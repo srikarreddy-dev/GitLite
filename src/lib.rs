@@ -6,6 +6,9 @@ use std::fs;
 use std::io::Write;
 use std::path::{Component, Path, PathBuf};
 
+pub mod index;
+use index::Index;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Object {
     pub kind: String,
@@ -122,6 +125,62 @@ impl Repository {
 
     pub fn write_blob(&self, data: &[u8]) -> Result<String, String> {
         self.objects.write_object("blob", data)
+    }
+
+    fn index_path(&self) -> PathBuf {
+        self.metadata.join("index")
+    }
+
+    pub fn stage_blob(&self, path: &str, object_id: &str) -> Result<(), String> {
+        index::validate_path(path)?;
+        let object = self.objects.read_object(object_id)?;
+        if object.kind != "blob" {
+            return Err(format!("{} is not a blob", object_id));
+        }
+        let mut staged = Index::load(self.index_path())?;
+        staged.stage(path, object_id)?;
+        staged.save(self.index_path())
+    }
+
+    pub fn stage_file(&self, path: &str) -> Result<String, String> {
+        index::validate_path(path)?;
+        let root = self.metadata.parent().ok_or("repository root is missing")?;
+        let canonical_root = fs::canonicalize(root).map_err(|e| e.to_string())?;
+        let canonical_file = fs::canonicalize(root.join(path)).map_err(|e| e.to_string())?;
+        if !canonical_file.starts_with(&canonical_root) {
+            return Err("staged file resolves outside the repository".into());
+        }
+        if !canonical_file.is_file() {
+            return Err("only regular files can be staged".into());
+        }
+        let data = fs::read(canonical_file).map_err(|e| e.to_string())?;
+        let object_id = self.write_blob(&data)?;
+        self.stage_blob(path, &object_id)?;
+        Ok(object_id)
+    }
+
+    pub fn unstage_file(&self, path: &str) -> Result<bool, String> {
+        index::validate_path(path)?;
+        let mut staged = Index::load(self.index_path())?;
+        let removed = staged.unstage(path);
+        if removed {
+            staged.save(self.index_path())?;
+        }
+        Ok(removed)
+    }
+
+    pub fn staged_files(&self) -> Result<BTreeMap<String, String>, String> {
+        Ok(Index::load(self.index_path())?.entries().clone())
+    }
+
+    pub fn commit_staged(&self, message: &str) -> Result<String, String> {
+        let entries = self.staged_files()?;
+        if entries.is_empty() {
+            return Err("there are no staged files".into());
+        }
+        let id = self.commit(message, &entries)?;
+        Index::default().save(self.index_path())?;
+        Ok(id)
     }
 
     fn head_ref(&self) -> Result<PathBuf, String> {
