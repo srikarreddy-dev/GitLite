@@ -52,3 +52,7 @@ Use `Repository::review_history(&InspectionPolicy { schema_version: 1, revision:
 ## Audit evidence preview
 
 Call `repo.inspection_evidence(&policy)` to export a bounded binary metadata record of the reviewed first-parent commit IDs, limits, counts and findings. Write bytes to a trusted local file and hash using `sha256sum evidence.bin` or an approved SHA-256 utility; retain the digest separately. Requires no concurrent writer. GitLite object IDs are noncryptographic, so this is not full cryptographic object verification or all-ref completeness. No new Rust dependency or embedded verifier.
+
+## Release source inventory
+
+Run `python3 tools/release_inventory.py > /tmp/source-inventory.json` from a clean repository root and `python3 tools/release_inventory.py --verify /tmp/source-inventory.json` against the same revision. CI tests the inventory tool and archives a bounded, deterministic manifest of tracked regular files, Git blob IDs and SHA-256 hashes of checkout bytes. Dirty tracked files and unsupported file types fail closed; untracked files are intentionally excluded. This requires a trusted checkout with no concurrent writer, and line-ending conversion can change hashes. It is a source inventory, not a dependency SBOM, signed provenance, reproducible binary build or security certification. Retain the manifest independently.
