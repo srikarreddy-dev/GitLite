@@ -56,3 +56,7 @@ Call `repo.inspection_evidence(&policy)` to export a bounded binary metadata rec
 ## Release source inventory
 
 Run `python3 tools/release_inventory.py > /tmp/source-inventory.json` from a clean repository root and `python3 tools/release_inventory.py --verify /tmp/source-inventory.json` against the same revision. CI tests the inventory tool and archives a bounded, deterministic manifest of tracked regular files, Git blob IDs and SHA-256 hashes of checkout bytes. Dirty tracked files and unsupported file types fail closed; untracked files are intentionally excluded. This requires a trusted checkout with no concurrent writer, and line-ending conversion can change hashes. It is a source inventory, not a dependency SBOM, signed provenance, reproducible binary build or security certification. Retain the manifest independently.
+
+## Package verification
+
+CI lists packaged files, runs `cargo package` with Cargo's default verification build enabled, and archives the `.crate` and SHA-256 checksum. No registry publication, version promotion or reproducible-build claim. The core remains dependency-free. Inspect the package contents before distribution.
