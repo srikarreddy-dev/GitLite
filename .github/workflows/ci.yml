@@ -38,3 +38,24 @@ jobs:
           name: source-inventory
           path: ${{ runner.temp }}/source-inventory.json
           if-no-files-found: error
+
+  package-verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo package --list
+      - run: cargo package
+      - run: (cd target/package && sha256sum *.crate > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-crate
+          path: |
+            target/package/*.crate
+            target/package/SHA256SUMS.txt
+          if-no-files-found: error
